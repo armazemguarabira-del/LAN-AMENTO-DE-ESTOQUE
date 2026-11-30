@@ -1,0 +1,5 @@
+{
+  "name": "Lançamento de Estoque",
+  "description": "Planilha de lançamento de estoque com motor de fórmulas (HyperFormula), salvamento automático local, backup e exportação em CSV.",
+  "requestFramePermissions": []
+}

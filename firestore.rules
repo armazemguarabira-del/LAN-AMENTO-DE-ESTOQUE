@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidEnvioEstoque(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'grupo',
+        'quantidadeImagens',
+        'quantidadeSucesso',
+        'quantidadeFalha',
+        'modo',
+        'usuario',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'grupo',
+        'quantidadeImagens',
+        'quantidadeSucesso',
+        'quantidadeFalha',
+        'modo',
+        'usuario',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.grupo is string
+      && data.grupo.size() >= 1
+      && data.grupo.size() <= 120
+      && data.usuario is string
+      && data.usuario.size() >= 1
+      && data.usuario.size() <= 120
+      && data.modo is string
+      && data.modo in ['automatico', 'manual']
+      && data.quantidadeImagens is int
+      && data.quantidadeImagens >= 1
+      && data.quantidadeImagens <= 500
+      && data.quantidadeSucesso is int
+      && data.quantidadeSucesso >= 0
+      && data.quantidadeSucesso <= data.quantidadeImagens
+      && data.quantidadeFalha is int
+      && data.quantidadeFalha >= 0
+      && data.quantidadeFalha <= data.quantidadeImagens
+      && (data.quantidadeSucesso + data.quantidadeFalha) <= data.quantidadeImagens
+      && data.createdAt == request.time
+      && data.updatedAt == request.time;
+    }
+
+    match /envios_estoque/{envioId} {
+      allow get: if isSignedIn() && isValidId(envioId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(envioId) && isValidEnvioEstoque(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "EnvioEstoque": {
+      "title": "Envio de Estoque",
+      "description": "Registro de metadados de um envio de imagens de estoque para grupo do WhatsApp (sem armazenar imagens).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID do usuário autenticado que realizou o envio.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grupo": {
+          "type": "string",
+          "description": "Nome do grupo de WhatsApp de destino.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "quantidadeImagens": {
+          "type": "integer",
+          "description": "Quantidade total de imagens selecionadas no envio."
+        },
+        "quantidadeSucesso": {
+          "type": "integer",
+          "description": "Quantidade de imagens enviadas com sucesso."
+        },
+        "quantidadeFalha": {
+          "type": "integer",
+          "description": "Quantidade de imagens que falharam no envio."
+        },
+        "modo": {
+          "type": "string",
+          "description": "Modo de envio utilizado.",
+          "enum": ["automatico", "manual"]
+        },
+        "usuario": {
+          "type": "string",
+          "description": "Identificação exibida do usuário responsável pelo envio.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação gerada no servidor."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização gerada no servidor."
+        }
+      },
+      "required": [
+        "ownerId",
+        "grupo",
+        "quantidadeImagens",
+        "quantidadeSucesso",
+        "quantidadeFalha",
+        "modo",
+        "usuario",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/envios_estoque/{envioId}": {
+      "schema": {
+        "$ref": "#/entities/EnvioEstoque"
+      },
+      "description": "Histórico de metadados dos envios de imagens de estoque para WhatsApp."
+    }
+  }
+}
